@@ -3,7 +3,7 @@ from typing import TypedDict, List
 from dotenv import load_dotenv
 
 # Core LangChain & Groq Framework Modules
-from langchain_groq import ChatGroq
+from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_community.vectorstores import Chroma
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -17,7 +17,7 @@ from langgraph.graph import StateGraph, END
 load_dotenv()
 
 # Initialize Llama 3.3 for thinking/routing
-llm = ChatGroq(model_name="llama-3.3-70b-versatile", temperature=0)
+llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", temperature=0)
 web_search_tool = DuckDuckGoSearchRun()
 
 embeddings = None
