@@ -21,13 +21,11 @@ llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", temperature=0)
 web_search_tool = DuckDuckGoSearchRun()
 
 embeddings = None
-
 def get_embeddings():
     global embeddings
     if embeddings is None:
-        embeddings = GoogleGenerativeAIEmbeddings(model="models/text-embedding-004")
+        embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
     return embeddings
-
 
 # Global variable tracker placeholder for graph access
 retriever = None
