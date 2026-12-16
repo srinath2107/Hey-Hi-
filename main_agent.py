@@ -20,8 +20,14 @@ load_dotenv()
 llm = ChatGroq(model_name="llama-3.3-70b-versatile", temperature=0)
 web_search_tool = DuckDuckGoSearchRun()
 
-print("Initializing local HuggingFace embedding framework...")
-embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+embeddings = None
+
+def get_embeddings():
+    global embeddings
+    if embeddings is None:
+        print("Initializing local HuggingFace embedding framework...")
+        embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+    return embeddings
 
 # Global variable tracker placeholder for graph access
 retriever = None
