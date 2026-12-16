@@ -18,6 +18,17 @@ load_dotenv()
 
 # Initialize Llama 3.3 for thinking/routing
 llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite", temperature=0)
+def get_text(response) -> str:
+    content = response.content
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return "".join(
+            block.get("text", "") if isinstance(block, dict) else str(block)
+            for block in content
+        )
+    return str(content)
+
 web_search_tool = DuckDuckGoSearchRun()
 
 embeddings = None
@@ -99,8 +110,7 @@ CLASSIFICATION RULES:
 Respond with exactly ONE word from these three options: pdf, history, or web. Do not write anything else.
 """
     response = llm.invoke(prompt)
-    decision = response.content.strip().lower()
-    
+    decision = get_text(response).strip().lower()    
     # Safety string cleaning override guard
     if "pdf" in decision:
         decision = "pdf"
@@ -124,11 +134,13 @@ def check_chat_history(state: AgentState):
         
     prompt = f"Based ONLY on this conversation history:\n{history}\n\nCan you answer this question: '{question}'? If yes, provide the detailed answer. If no, reply exactly with 'I DO NOT KNOW'."
     response = llm.invoke(prompt)
+    reply = get_text(response)
     
-    if "I DO NOT KNOW" in response.content.upper():
+    if "I DO NOT KNOW" in reply.upper():
         return {"current_source": "none", "answer": ""}
     
-    return {"current_source": "history", "answer": response.content}
+    return {"current_source": "history", "answer": reply}
+
 
 
 def query_pdf(state: AgentState):
@@ -166,11 +178,13 @@ INSTRUCTIONS:
 4. If the chunks are completely irrelevant, reply exactly with: NOT IN PDF.
 """
         response = llm.invoke(prompt)
+        reply = get_text(response)
         
-        if "NOT IN PDF" in response.content.strip().upper()[:20]:
+        if "NOT IN PDF" in reply.strip().upper()[:20]:
             return {"current_source": "none", "context_data": ""}
             
-        return {"current_source": "pdf", "answer": response.content, "context_data": pdf_context}
+        return {"current_source": "pdf", "answer": reply, "context_data": pdf_context}
+
         
     except Exception as err:
         print(f"Retriever Execution Error: {str(err)}")
@@ -186,7 +200,7 @@ def query_web(state: AgentState):
         search_results = web_search_tool.run(question)
         prompt = f"Using these web search results:\n{search_results}\n\nProvide a comprehensive answer to: '{question}'"
         response = llm.invoke(prompt)
-        return {"current_source": "web", "answer": response.content}
+        return {"current_source": "web", "answer": get_text(response)}
     except Exception as e:
         return {"current_source": "error", "answer": f"Failed to retrieve web data: {str(e)}"}
 
