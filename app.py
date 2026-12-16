@@ -56,9 +56,6 @@ def get_messages(thread_id):
 
 @app.route("/upload-pdf", methods=["POST"])
 def upload_pdf():
-    from main_agent import build_vector_context
-    import main_agent
-    new_retriever = build_vector_context(filepath)
     """Dynamically parses uploaded PDFs into the local vector pool."""
     if 'pdf_file' not in request.files:
         return jsonify({"error": "No file uploaded"}), 400
@@ -71,10 +68,12 @@ def upload_pdf():
         filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
         file.save(filepath)
         try:
+            from main_agent import build_vector_context
+            import main_agent
+
             new_retriever = build_vector_context(filepath)
             if new_retriever is None:
                 return jsonify({"error": "Failed to compile document vectors."}), 500
-            import main_agent
             main_agent.retriever = new_retriever
             return jsonify({"success": True, "filename": filename})
         except Exception as e:
