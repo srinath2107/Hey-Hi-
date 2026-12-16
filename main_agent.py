@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 # Core LangChain & Groq Framework Modules
 from langchain_groq import ChatGroq
 from langchain_community.vectorstores import Chroma
-from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.tools import DuckDuckGoSearchRun
 from langchain_community.document_loaders import PyPDFLoader
@@ -25,9 +25,9 @@ embeddings = None
 def get_embeddings():
     global embeddings
     if embeddings is None:
-        print("Initializing local HuggingFace embedding framework...")
-        embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+        embeddings = GoogleGenerativeAIEmbeddings(model="models/text-embedding-004")
     return embeddings
+
 
 # Global variable tracker placeholder for graph access
 retriever = None
