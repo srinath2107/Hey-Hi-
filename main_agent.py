@@ -17,7 +17,7 @@ from langgraph.graph import StateGraph, END
 load_dotenv()
 
 # Initialize Llama 3.3 for thinking/routing
-llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", temperature=0)
+llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite", temperature=0)
 web_search_tool = DuckDuckGoSearchRun()
 
 embeddings = None
