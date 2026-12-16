@@ -82,8 +82,6 @@ def upload_pdf():
 
 @app.route("/ask", methods=["POST"])
 def ask_agent():
-    from main_agent import app as langgraph_agent
-    final_output = langgraph_agent.invoke(initial_state)
     """Handles query generation while storing inputs into SQLite."""
     data = request.json
     user_message = data.get("message", "")
@@ -102,7 +100,6 @@ def ask_agent():
     # 2. If this is a brand new thread string, register it in the sidebar metadata table
     cursor.execute("SELECT id FROM threads WHERE id = ?", (thread_id,))
     if not cursor.fetchone():
-        # Title defaults nicely to the first 30 characters of your initial question
         thread_title = user_message[:30] + "..." if len(user_message) > 30 else user_message
         cursor.execute("INSERT INTO threads (id, title) VALUES (?, ?)", (thread_id, thread_title))
     
@@ -120,6 +117,8 @@ def ask_agent():
     }
     
     try:
+        from main_agent import app as langgraph_agent
+
         final_output = langgraph_agent.invoke(initial_state)
         ai_response = final_output.get("answer", "No response extracted.")
         source_used = final_output.get("current_source", "unknown")
@@ -133,6 +132,7 @@ def ask_agent():
     except Exception as e:
         conn.close()
         return jsonify({"error": str(e)}), 500
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
