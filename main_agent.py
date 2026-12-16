@@ -50,7 +50,8 @@ def build_vector_context(file_path: str):
         pages = text_splitter.split_documents(raw_pages)
         
         # Store text vectors into a local Chroma instance
-        vector_store = Chroma.from_documents(pages, embeddings)
+        vector_store = Chroma.from_documents(pages, get_embeddings())
+
         
         # Deploy MMR (Maximum Marginal Relevance) to capture page 1 and avoid chunk dilution
         retriever = vector_store.as_retriever(
