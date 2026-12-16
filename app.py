@@ -2,7 +2,6 @@ import os
 import sqlite3
 from flask import Flask, render_template, request, jsonify
 from werkzeug.utils import secure_filename
-from main_agent import app as langgraph_agent, build_vector_context
 
 app = Flask(__name__)
 UPLOAD_FOLDER = 'uploads'
@@ -57,6 +56,9 @@ def get_messages(thread_id):
 
 @app.route("/upload-pdf", methods=["POST"])
 def upload_pdf():
+    from main_agent import build_vector_context
+    import main_agent
+    new_retriever = build_vector_context(filepath)
     """Dynamically parses uploaded PDFs into the local vector pool."""
     if 'pdf_file' not in request.files:
         return jsonify({"error": "No file uploaded"}), 400
@@ -81,6 +83,8 @@ def upload_pdf():
 
 @app.route("/ask", methods=["POST"])
 def ask_agent():
+    from main_agent import app as langgraph_agent
+    final_output = langgraph_agent.invoke(initial_state)
     """Handles query generation while storing inputs into SQLite."""
     data = request.json
     user_message = data.get("message", "")
